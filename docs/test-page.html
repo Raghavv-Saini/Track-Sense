@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gesture Extension Test Page</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .test-area {
+            background: white;
+            padding: 40px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            min-height: 400px;
+            margin: 20px 0;
+        }
+        h1 {
+            color: #4285f4;
+        }
+        .instructions {
+            background: #e3f2fd;
+            padding: 20px;
+            border-radius: 4px;
+            margin: 20px 0;
+        }
+        .instructions h3 {
+            margin-top: 0;
+        }
+        .instructions ol {
+            margin: 10px 0;
+        }
+        .instructions li {
+            margin: 8px 0;
+        }
+        .status {
+            padding: 15px;
+            border-radius: 4px;
+            margin: 20px 0;
+            font-weight: bold;
+        }
+        .status.info {
+            background: #fff3cd;
+            color: #856404;
+        }
+        .console-output {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 15px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            max-height: 300px;
+            overflow-y: auto;
+            margin: 20px 0;
+        }
+        .console-output div {
+            margin: 4px 0;
+        }
+        button {
+            background: #4285f4;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            margin: 5px;
+        }
+        button:hover {
+            background: #3367d6;
+        }
+    </style>
+</head>
+<body>
+    <h1>🎯 Gesture Extension Test Page</h1>
+    
+    <div class="instructions">
+        <h3>Testing Instructions:</h3>
+        <ol>
+            <li>Open browser console (F12) to see detailed logs</li>
+            <li>Hold <strong>Alt</strong> key</li>
+            <li>Click and drag your mouse in the test area below</li>
+            <li>You should see:
+                <ul>
+                    <li>Blue trail following your mouse</li>
+                    <li>Console logs showing pointer events</li>
+                    <li>Status updates below</li>
+                </ul>
+            </li>
+        </ol>
+    </div>
+
+    <div class="status info">
+        <div id="extensionStatus">Checking extension status...</div>
+    </div>
+
+    <div class="test-area" id="testArea">
+        <h2>Test Area - Swipe Here!</h2>
+        <p>Hold Alt and drag your mouse to test gestures.</p>
+        <p>Try these gestures:</p>
+        <ul>
+            <li>Alt + Swipe Right</li>
+            <li>Alt + Swipe Left</li>
+            <li>Alt + Swipe Up</li>
+            <li>Alt + Swipe Down</li>
+        </ul>
+    </div>
+
+    <div>
+        <button onclick="checkExtension()">Check Extension Status</button>
+        <button onclick="clearConsoleOutput()">Clear Console Output</button>
+        <button onclick="testGesture()">Simulate Gesture</button>
+    </div>
+
+    <h3>Console Output:</h3>
+    <div class="console-output" id="consoleOutput">
+        <div>Waiting for events...</div>
+    </div>
+
+    <script>
+        // Intercept console.log to display in page
+        const originalLog = console.log;
+        const consoleOutput = document.getElementById('consoleOutput');
+        
+        console.log = function(...args) {
+            originalLog.apply(console, args);
+            const message = args.map(arg => 
+                typeof arg === 'object' ? JSON.stringify(arg, null, 2) : String(arg)
+            ).join(' ');
+            
+            const div = document.createElement('div');
+            div.textContent = `[${new Date().toLocaleTimeString()}] ${message}`;
+            consoleOutput.appendChild(div);
+            consoleOutput.scrollTop = consoleOutput.scrollHeight;
+        };
+
+        // Check if extension is loaded
+        function checkExtension() {
+            console.log('=== Extension Status Check ===');
+            console.log('Page URL:', window.location.href);
+            console.log('Document ready state:', document.readyState);
+            
+            // Check for extension overlay
+            const overlay = document.getElementById('gesture-feedback-overlay');
+            if (overlay) {
+                console.log('✅ Visual feedback overlay found!');
+            } else {
+                console.log('❌ Visual feedback overlay NOT found');
+            }
+            
+            // Check for extension scripts
+            const scripts = Array.from(document.scripts).map(s => s.src);
+            console.log('Loaded scripts:', scripts.filter(s => s.includes('content-script')));
+            
+            updateStatus();
+        }
+
+        function updateStatus() {
+            const statusEl = document.getElementById('extensionStatus');
+            const overlay = document.getElementById('gesture-feedback-overlay');
+            
+            if (overlay) {
+                statusEl.innerHTML = '✅ Extension is loaded and active!';
+                statusEl.parentElement.className = 'status info';
+                statusEl.parentElement.style.background = '#d4edda';
+                statusEl.parentElement.style.color = '#155724';
+            } else {
+                statusEl.innerHTML = '❌ Extension not detected. Make sure it\'s loaded in chrome://extensions/';
+                statusEl.parentElement.className = 'status info';
+                statusEl.parentElement.style.background = '#f8d7da';
+                statusEl.parentElement.style.color = '#721c24';
+            }
+        }
+
+        function clearConsoleOutput() {
+            consoleOutput.innerHTML = '<div>Console cleared...</div>';
+        }
+
+        function testGesture() {
+            console.log('=== Simulating Gesture ===');
+            console.log('This will trigger pointer events...');
+            
+            const testArea = document.getElementById('testArea');
+            const rect = testArea.getBoundingClientRect();
+            
+            // Simulate pointer events
+            const startX = rect.left + 100;
+            const startY = rect.top + 100;
+            const endX = startX + 150;
+            const endY = startY;
+            
+            const pointerDown = new PointerEvent('pointerdown', {
+                clientX: startX,
+                clientY: startY,
+                altKey: true,
+                bubbles: true
+            });
+            
+            const pointerMove = new PointerEvent('pointermove', {
+                clientX: endX,
+                clientY: endY,
+                altKey: true,
+                bubbles: true
+            });
+            
+            const pointerUp = new PointerEvent('pointerup', {
+                clientX: endX,
+                clientY: endY,
+                altKey: true,
+                bubbles: true
+            });
+            
+            console.log('Dispatching pointerdown...');
+            document.dispatchEvent(pointerDown);
+            
+            setTimeout(() => {
+                console.log('Dispatching pointermove...');
+                document.dispatchEvent(pointerMove);
+            }, 50);
+            
+            setTimeout(() => {
+                console.log('Dispatching pointerup...');
+                document.dispatchEvent(pointerUp);
+            }, 100);
+        }
+
+        // Track mouse events for debugging
+        let isMouseDown = false;
+        document.addEventListener('mousedown', (e) => {
+            isMouseDown = true;
+            console.log('Mouse down:', e.clientX, e.clientY, 'Alt:', e.altKey);
+        });
+        
+        document.addEventListener('mousemove', (e) => {
+            if (isMouseDown && e.altKey) {
+                console.log('Mouse move with Alt:', e.clientX, e.clientY);
+            }
+        });
+        
+        document.addEventListener('mouseup', (e) => {
+            if (isMouseDown) {
+                console.log('Mouse up:', e.clientX, e.clientY);
+            }
+            isMouseDown = false;
+        });
+
+        // Check extension status on load
+        window.addEventListener('load', () => {
+            setTimeout(checkExtension, 1000);
+        });
+
+        console.log('Test page loaded. Open F12 console for detailed logs.');
+    </script>
+</body>
+</html>

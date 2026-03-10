@@ -54,38 +54,54 @@ export class EventInterceptor {
    */
   initialize() {
     if (this.isCapturing) {
+      console.log('[EventInterceptor] Already capturing, skipping initialization');
       return; // Already initialized
     }
+    
+    console.log('[EventInterceptor] Initializing event listeners...');
+    console.log('[EventInterceptor] Document:', document);
+    console.log('[EventInterceptor] Bound handlers:', this.boundHandlers);
     
     // Attach pointer event listeners with { passive: false } to allow preventDefault
     document.addEventListener('pointerdown', this.boundHandlers.pointerdown, { 
       passive: false, 
       capture: true 
     });
+    console.log('[EventInterceptor] Added pointerdown listener');
+    
     document.addEventListener('pointermove', this.boundHandlers.pointermove, { 
       passive: false, 
       capture: true 
     });
+    console.log('[EventInterceptor] Added pointermove listener');
+    
     document.addEventListener('pointerup', this.boundHandlers.pointerup, { 
       passive: false, 
       capture: true 
     });
+    console.log('[EventInterceptor] Added pointerup listener');
+    
     document.addEventListener('pointercancel', this.boundHandlers.pointercancel, { 
       passive: false, 
       capture: true 
     });
+    console.log('[EventInterceptor] Added pointercancel listener');
     
     // Track modifier keys
     document.addEventListener('keydown', this.boundHandlers.keydown, { 
       passive: true, 
       capture: true 
     });
+    console.log('[EventInterceptor] Added keydown listener');
+    
     document.addEventListener('keyup', this.boundHandlers.keyup, { 
       passive: true, 
       capture: true 
     });
+    console.log('[EventInterceptor] Added keyup listener');
     
     this.isCapturing = true;
+    console.log('[EventInterceptor] Event listeners initialized successfully');
   }
 
   /**
@@ -136,6 +152,12 @@ export class EventInterceptor {
    * @param {PointerEvent} event - Browser pointer event
    */
   handlePointerDown(event) {
+    console.log('[EventInterceptor] pointerdown:', event.clientX, event.clientY, 'modifiers:', {
+      alt: event.altKey,
+      ctrl: event.ctrlKey,
+      shift: event.shiftKey
+    });
+    
     // Update modifier state from event
     this.updateModifierStateFromEvent(event);
     

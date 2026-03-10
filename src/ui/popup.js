@@ -5,6 +5,12 @@
 // Get current tab and display gestures
 chrome.tabs.query({ active: true, currentWindow: true }, async (tabs) => {
   const currentTab = tabs[0];
+  
+  if (!currentTab || !currentTab.url) {
+    document.getElementById('currentSite').textContent = 'No active tab';
+    return;
+  }
+  
   const url = new URL(currentTab.url);
   const domain = url.hostname;
   
@@ -21,10 +27,11 @@ chrome.tabs.query({ active: true, currentWindow: true }, async (tabs) => {
   
   if (response.gestures && response.gestures.length > 0) {
     gestureList.innerHTML = response.gestures.map(gesture => {
-      const pattern = formatPattern(gesture.pattern);
+      const pattern = formatPattern(gesture);
       const action = formatAction(gesture.action);
       return `
         <div class="gesture-item">
+          <div class="gesture-name">${gesture.name || 'Unnamed'}</div>
           <div class="gesture-pattern">${pattern}</div>
           <div class="gesture-action">${action}</div>
         </div>

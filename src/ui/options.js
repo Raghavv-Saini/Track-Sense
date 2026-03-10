@@ -22,6 +22,8 @@ async function loadConfiguration() {
     configuration = result.gesture_configuration;
   } else {
     configuration = createDefaultConfiguration();
+    // Save default configuration
+    await chrome.storage.sync.set({ gesture_configuration: configuration });
   }
 }
 
@@ -426,7 +428,8 @@ function renderGestures() {
   listEl.innerHTML = allGestures.map(gesture => `
     <div class="gesture-item">
       <div class="gesture-info">
-        <div class="gesture-pattern">${formatPattern(gesture.pattern)}</div>
+        <div class="gesture-name">${gesture.name || 'Unnamed gesture'}</div>
+        <div class="gesture-pattern">${formatPattern(gesture)}</div>
         <div class="gesture-action">${formatAction(gesture.action)}</div>
         <div class="gesture-site">${gesture.site}</div>
       </div>

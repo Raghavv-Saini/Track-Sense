@@ -263,12 +263,49 @@ class GestureExtension {
 }
 
 // Initialize the extension when DOM is ready
+console.log('[GestureExtension] Script loaded, waiting for DOM...');
+console.log('[GestureExtension] Document state:', document.readyState);
+console.log('[GestureExtension] Location:', window.location.href);
+
+// Add a visible indicator that the extension loaded
+try {
+  const indicator = document.createElement('div');
+  indicator.id = 'gesture-extension-loaded';
+  indicator.style.cssText = `
+    position: fixed;
+    top: 10px;
+    right: 10px;
+    background: #4285f4;
+    color: white;
+    padding: 10px;
+    border-radius: 4px;
+    z-index: 999999;
+    font-family: Arial;
+    font-size: 12px;
+  `;
+  indicator.textContent = '✓ Gesture Extension Loaded';
+  
+  if (document.body) {
+    document.body.appendChild(indicator);
+    setTimeout(() => indicator.remove(), 3000);
+  } else {
+    window.addEventListener('load', () => {
+      document.body.appendChild(indicator);
+      setTimeout(() => indicator.remove(), 3000);
+    });
+  }
+} catch (e) {
+  console.error('[GestureExtension] Failed to add indicator:', e);
+}
+
 if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', () => {
+    console.log('[GestureExtension] DOM loaded, initializing...');
     const extension = new GestureExtension();
     extension.initialize();
   });
 } else {
+  console.log('[GestureExtension] DOM already loaded, initializing immediately...');
   const extension = new GestureExtension();
   extension.initialize();
 }

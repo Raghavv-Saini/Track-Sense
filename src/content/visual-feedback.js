@@ -15,6 +15,15 @@ export class VisualFeedback {
   initialize() {
     if (this.overlay) return;
 
+    console.log('[VisualFeedback] Initializing overlay...');
+
+    // Wait for body to exist
+    if (!document.body) {
+      console.log('[VisualFeedback] Body not ready, waiting...');
+      setTimeout(() => this.initialize(), 100);
+      return;
+    }
+
     // Create overlay canvas
     this.overlay = document.createElement('div');
     this.overlay.id = 'gesture-feedback-overlay';
@@ -34,6 +43,7 @@ export class VisualFeedback {
     this.overlay.appendChild(this.svg);
 
     document.body.appendChild(this.overlay);
+    console.log('[VisualFeedback] Overlay initialized and added to DOM');
   }
 
   /**
@@ -42,6 +52,7 @@ export class VisualFeedback {
    * @param {number} y - Y coordinate
    */
   showStart(x, y) {
+    console.log('[VisualFeedback] showStart called:', x, y);
     this.initialize();
     this.trail = [{ x, y }];
     this.render();
